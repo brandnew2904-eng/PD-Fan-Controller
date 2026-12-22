@@ -1,0 +1,8 @@
+numpy
+scipy
+networkx
+scikit-fuzzy
+pytest
+matplotlib
+pandas  
+openpyxl
