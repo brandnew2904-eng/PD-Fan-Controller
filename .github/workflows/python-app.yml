@@ -1,0 +1,40 @@
+name: Python application
+
+on: [push]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up Python 3.11
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.11"
+
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+        pip install pytest pytest-cov openpyxl
+    - name: Generisanje podataka, testiranje i izveštaji
+      env:
+        MPLBACKEND: Agg
+      run: |
+        mkdir -p data reports
+        python generate_data.py
+        python test_performance.py
+        pytest -v --cov=fan_controller --cov-report=term-missing --cov-report=html:reports/coverage_html | tee reports/unit_testovi.txt
+        python plot_performance.py
+    - name: Čuvanje izveštaja (Artifacts)
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: izvestaji-i-podaci
+        path: |
+          reports/**
+          data/**
+
+   
